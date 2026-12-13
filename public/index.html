@@ -182,6 +182,42 @@ fieldset input{accent-color:var(--green);margin:0}
 .ok{color:var(--native)}.warn{color:var(--invasive)}
 @media (max-width:480px){.buy{grid-template-columns:72px minmax(0,1fr)}.buy .ph{width:72px;height:72px}}
 
+/* My Plants */
+.tabdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:middle}
+.weekend{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;text-align:center;background:linear-gradient(180deg,#3d3216,#2e2611);color:#f6e2b0;font-size:.95rem;padding-block:10px;border-bottom:1px solid #5a4a20}
+.weekend:hover{filter:brightness(1.1)}
+.plants{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:18px}
+.pcard{display:grid;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px}
+.pcard.due{border-color:var(--gold)}
+.ptop{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:start}
+.ptop .ph{width:84px;height:84px;border-radius:12px;background:#0a1510 center/cover no-repeat}
+.ptop h3{font:600 1.45rem/1.05 var(--f-display);margin:0;color:#f6ecd3;overflow-wrap:anywhere}
+.ptop i{font-size:.82rem;color:var(--muted)}
+.water{display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.water b{font-weight:500}
+.water .btn{white-space:nowrap;flex:0 0 auto}
+.water.now{border-color:var(--gold);background:rgba(236,189,110,.1)}
+.water.late{border-color:var(--invasive);background:var(--invasive-bg)}
+.water.late b{color:var(--invasive)}
+.pmeta{font-size:.85rem;color:var(--muted);display:grid;gap:3px}
+.hp{display:inline-block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.hp.thriving,.hp.good{color:var(--native);border-color:var(--native)}
+.hp.okay{color:#bcd3c4;border-color:#5c7a68}
+.hp.needs-attention,.hp.too-little,.hp.too-much{color:var(--intro);border-color:var(--intro)}
+.hp.struggling{color:var(--invasive);border-color:var(--invasive)}
+.addp{display:grid;gap:12px;margin-top:16px;padding:16px;border:1px dashed var(--line);border-radius:16px}
+.addp .prev{width:140px;height:140px;border-radius:12px;object-fit:cover;background:#0a1510}
+.care{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+.care dt{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.care dd{margin:0}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.hist li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:start}
+.hist .ph{width:64px;height:64px;border-radius:10px;background:#0a1510 center/cover no-repeat}
+.checkres{display:grid;gap:8px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.checkres.thriving,.checkres.okay{border-color:var(--native)}
+.checkres.needs-attention{border-color:var(--intro)}
+.checkres.struggling{border-color:var(--invasive)}
+
 /* Records */
 .recs{display:grid;gap:10px}
 .rec{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px}
@@ -228,11 +264,13 @@ footer .wrap{display:grid;gap:4px}
     <button class="tab" role="tab" data-tab="bloom">In Bloom Now</button>
     <button class="tab" role="tab" data-tab="search">Identify a Species</button>
     <button class="tab" role="tab" data-tab="key">Guided ID Key</button>
+    <button class="tab" role="tab" data-tab="plants">🪴 My Plants<span class="tabdot" id="plantsDot" hidden></span></button>
     <button class="tab" role="tab" data-tab="yard">🌱 Yard Planner</button>
     <button class="tab" role="tab" data-tab="record">Camera Record</button>
   </nav>
 </div>
 
+<button class="weekend gut" id="weekendBar" type="button" hidden></button>
 <div class="offline gut" id="offlineBar" hidden role="status">You're offline. Showing what's saved on this device.</div>
 <div class="gut" style="border-bottom:1px solid var(--line)">
   <div class="locbar">
@@ -361,6 +399,38 @@ footer .wrap{display:grid;gap:4px}
     </div>
   </section>
 
+  <!-- MY PLANTS -->
+  <section class="panel" id="p-plants" role="tabpanel">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><h2 class="h">My Plants</h2>
+          <p class="lead" style="margin:0">Snap a photo of a plant you're growing. We'll tell you what it is, when to water it, and check on it with a photo every weekend.</p></div>
+        <div class="row"><button class="btn primary" type="button" id="plantAdd">＋ Add a plant</button><button class="btn" type="button" id="plantCal">📅 Add reminders to my calendar</button></div>
+      </div>
+      <form class="addp" id="addForm" hidden>
+        <div class="row" style="align-items:flex-start;gap:16px">
+          <img class="prev" id="addPrev" alt="" hidden>
+          <div style="display:grid;gap:10px;flex:1 1 240px">
+            <label class="small" for="addFile">Photo of the whole plant</label>
+            <input class="field" id="addFile" type="file" accept="image/*" capture="environment">
+            <label class="small" for="addName">Nickname (optional)</label>
+            <input class="field" id="addName" placeholder="e.g. Kitchen basil" maxlength="40" autocomplete="off">
+          </div>
+        </div>
+        <fieldset><legend>Where does it grow?</legend>
+          <label><input type="radio" name="setting" value="indoors in a pot" checked> Indoors in a pot</label>
+          <label><input type="radio" name="setting" value="outdoors in a pot"> Outdoors in a pot</label>
+          <label><input type="radio" name="setting" value="outdoors in the ground"> In the ground</label></fieldset>
+        <div class="row"><button class="btn primary" type="submit" id="addGo">Identify and add</button><button class="btn" type="button" id="addCancel">Cancel</button></div>
+        <div class="status" id="addStatus" aria-live="polite"></div>
+      </form>
+      <input id="ckFile" type="file" accept="image/*" capture="environment" hidden>
+      <div class="status" id="plantsStatus" aria-live="polite" style="margin-top:10px"></div>
+      <div class="plants" id="plantList"></div>
+      <p class="empty" id="plantsEmpty" style="margin-top:18px">No plants yet. Tap <b>Add a plant</b> and take a photo of something you're growing.</p>
+    </div>
+  </section>
+
   <!-- CAMERA RECORD -->
   <section class="panel" id="p-record" role="tabpanel">
     <div class="card">
@@ -439,7 +509,7 @@ function setMsg(el, msg, err) { el.textContent = msg || ""; el.classList.toggle(
 /* =========================================================
    Tabs
    ========================================================= */
-const TABS = ["map", "photo", "bloom", "search", "key", "yard", "record"];
+const TABS = ["map", "photo", "bloom", "search", "key", "plants", "yard", "record"];
 const opened = new Set();
 function showTab(t) {
   if (!TABS.includes(t)) t = "map";
@@ -880,6 +950,232 @@ $("yardForm").onsubmit = async (e) => {
 };
 
 /* =========================================================
+   My Plants
+   ========================================================= */
+let plants = store.get("nn-plants", []);
+const DAY = 864e5;
+const startOfDay = (d = new Date()) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const daysBetween = (a, b) => Math.round((startOfDay(b) - startOfDay(a)) / DAY);
+const fmtDay = (d) => new Date(d).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+const cls = (s) => String(s || "").replace(/\s+/g, "-");
+function savePlants() {
+  let ok = store.set("nn-plants", plants);
+  // If the browser's storage is full, drop the oldest check-in photos and try again.
+  while (!ok && plants.some((p) => p.checks.some((c) => c.thumb))) {
+    const p = plants.find((x) => x.checks.some((c) => c.thumb)); p.checks.find((c) => c.thumb).thumb = "";
+    ok = store.set("nn-plants", plants);
+  }
+  if (!ok) setMsg($("plantsStatus"), "This browser's storage is full, so the latest change couldn't be saved.", true);
+  drawPlants(); drawWeekend();
+}
+function warmSeason(d = new Date()) {
+  const m = d.getMonth(), south = (loc?.lat ?? 30) < 0;
+  return south ? (m >= 9 || m <= 2) : (m >= 3 && m <= 9); // Apr–Oct up north, Oct–Mar down south
+}
+function waterEvery(p) {
+  if (p.waterOverride) return p.waterOverride;
+  const c = p.care || {};
+  return (warmSeason() ? c.water_every_days_warm : c.water_every_days_cool) || c.water_every_days_warm || 7;
+}
+function waterInfo(p) {
+  const every = waterEvery(p);
+  if (!p.lastWatered) return { every, due: new Date(), left: 0, text: "Water it today, then tap Watered", cls: "now" };
+  const due = new Date(new Date(p.lastWatered).getTime() + every * DAY), left = daysBetween(new Date(), due);
+  if (left < 0) return { every, due, left, text: `Water now: ${-left} day${left === -1 ? "" : "s"} late`, cls: "late" };
+  if (left === 0) return { every, due, left, text: "💧 Water today", cls: "now" };
+  return { every, due, left, text: `💧 Water in ${left} day${left === 1 ? "" : "s"} (${fmtDay(due)})`, cls: "" };
+}
+// Weekend check-in: on Saturday and Sunday, each plant asks for a new photo once.
+function thisWeekendStart(d = new Date()) {
+  const day = d.getDay(); // 0 Sun, 6 Sat
+  if (day !== 6 && day !== 0) return null;
+  const s = startOfDay(d); s.setDate(s.getDate() - (day === 0 ? 1 : 0)); return s;
+}
+function checkDue(p) {
+  const last = p.checks?.[p.checks.length - 1];
+  const wk = thisWeekendStart();
+  if (wk) return !last || new Date(last.date) < wk;
+  return !last || daysBetween(last.date, new Date()) > 8; // missed a weekend
+}
+function drawWeekend() {
+  const due = plants.filter(checkDue), bar = $("weekendBar");
+  $("plantsDot").hidden = !due.length;
+  if (!due.length || !plants.length) { bar.hidden = true; return; }
+  const names = due.slice(0, 3).map((p) => p.nickname || p.common).join(", ") + (due.length > 3 ? ` and ${due.length - 3} more` : "");
+  bar.textContent = thisWeekendStart() ? `🪴 It's the weekend! Time for a check-in photo of ${names}. Tap here.` : `🪴 A check-in photo is overdue for ${names}. Tap here.`;
+  bar.hidden = false;
+}
+$("weekendBar").onclick = () => { showTab("plants"); document.querySelector(".bar").scrollIntoView({ behavior: "smooth" }); };
+
+function lastCheck(p) { return p.checks?.[p.checks.length - 1]; }
+function drawPlants() {
+  const list = $("plantList");
+  $("plantsEmpty").hidden = plants.length > 0;
+  list.innerHTML = plants.map((p) => {
+    const w = waterInfo(p), c = lastCheck(p), care = p.care || {}, due = checkDue(p);
+    return `<article class="pcard ${due ? "due" : ""}" data-pid="${esc(p.id)}">
+      <div class="ptop"><button class="ph" type="button" data-pact="open" aria-label="Open ${esc(p.nickname || p.common)}" style="all:unset;cursor:pointer;width:84px;height:84px;border-radius:12px;background:#0a1510 url('${esc(p.thumb)}') center/cover no-repeat"></button>
+        <div style="min-width:0"><h3>${esc(p.nickname || p.common)}</h3><i>${esc(p.nickname ? `${p.common} · ${p.sci}` : p.sci)}</i>
+          <div class="pmeta" style="margin-top:6px"><span>☀️ ${esc(care.sun || "")}${care.sun_hours ? ` · ${esc(care.sun_hours)}` : ""}</span><span>📍 ${esc(p.setting)}</span></div></div></div>
+      <div class="water ${w.cls}"><b>${esc(w.text)}</b><button class="btn sm" type="button" data-pact="water">Watered ✓</button></div>
+      ${c ? `<div class="pmeta"><span><span class="hp ${cls(c.status)}">${esc(c.status)}</span> ${esc(c.headline || "")}</span>
+        <span>Last checked ${esc(fmtDay(c.date))}${c.sunlight ? ` · Sun: ${esc(c.sunlight)}` : ""}${c.water ? ` · Water: ${esc(c.water)}` : ""}</span></div>` : ""}
+      <div class="row"><button class="btn sm ${due ? "primary" : ""}" type="button" data-pact="check">📷 ${due ? "Weekend check-in" : "Check-in photo"}</button><button class="btn sm" type="button" data-pact="open">Details</button></div>
+    </article>`;
+  }).join("");
+}
+let ckPlant = null;
+$("plantList").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-pact]"); if (!b) return;
+  const p = plants.find((x) => x.id === b.closest("[data-pid]").dataset.pid); if (!p) return;
+  if (b.dataset.pact === "water") { p.lastWatered = new Date().toISOString(); savePlants(); setMsg($("plantsStatus"), `Watered ${p.nickname || p.common}. Next: ${fmtDay(waterInfo(p).due)}.`); }
+  else if (b.dataset.pact === "check") { ckPlant = p; $("ckFile").value = ""; $("ckFile").click(); }
+  else openPlant(p);
+});
+
+/* Add a plant */
+let addBlob = null;
+function openAddForm(blob, name) {
+  $("addForm").hidden = false; addBlob = blob || null; $("addName").value = name || "";
+  $("addPrev").hidden = !blob; if (blob) $("addPrev").src = URL.createObjectURL(blob);
+  setMsg($("addStatus"), blob ? "Photo ready. Pick where it grows, then tap Identify and add." : "");
+  $("addForm").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+$("plantAdd").onclick = () => openAddForm(null, "");
+$("addCancel").onclick = () => { $("addForm").hidden = true; addBlob = null; };
+$("addFile").onchange = () => { const f = $("addFile").files[0]; if (f) { addBlob = f; $("addPrev").src = URL.createObjectURL(f); $("addPrev").hidden = false; } };
+async function smallJpeg(blob, max = 448, q = 0.72) {
+  const bmp = await createImageBitmap(blob, { imageOrientation: "from-image" });
+  const sc = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", q).split(",")[1];
+}
+const smallThumb = async (blob) => "data:image/jpeg;base64," + await smallJpeg(blob, 160, 0.7);
+$("addForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const st = $("addStatus"), btn = $("addGo");
+  if (!addBlob) { setMsg(st, "Choose or take a photo first.", true); return; }
+  if (isOffline()) { setMsg(st, "Adding a plant needs the internet to identify it. Try again when you're online.", true); return; }
+  const setting = new FormData(e.target).get("setting");
+  btn.disabled = true;
+  try {
+    setMsg(st, "Preparing photo…");
+    const ph = await shrink(addBlob);
+    setMsg(st, "Identifying your plant…");
+    let hint = "";
+    try {
+      const pn = await api("/api/plantnet", { image: ph.base64, mediaType: ph.mediaType });
+      const top = pn.matches?.[0]; if (top && top.score >= 30) hint = `${top.common_name ? top.common_name + " " : ""}(${top.scientific_name})`;
+    } catch {}
+    setMsg(st, "Writing its care plan…");
+    const r = await api("/api/plantcare", { image: ph.base64, mediaType: ph.mediaType, place: loc?.label || "", setting, name_hint: hint });
+    const [th, cmp, small] = await Promise.all([thumb(ph.blob), smallJpeg(ph.blob), smallThumb(ph.blob)]);
+    const now = new Date().toISOString();
+    const p = { id: Date.now().toString(36), nickname: $("addName").value.trim().slice(0, 40), common: r.common_name, sci: r.scientific_name, confidence: r.confidence,
+      setting, place: loc?.label || "", addedAt: now, care: r.care || {}, thumb: th, compare: cmp, lastWatered: null,
+      checks: [{ date: now, thumb: small, first: true, ...(r.health || {}) }] };
+    plants.unshift(p); savePlants();
+    $("addForm").reset(); $("addForm").hidden = true; addBlob = null; $("addPrev").hidden = true; setMsg(st, "");
+    setMsg($("plantsStatus"), `Added ${p.nickname || p.common}. Water it today, then tap Watered so we can plan the next one.`);
+    openPlant(p);
+  } catch (err) { setMsg(st, err.message, true); }
+  finally { btn.disabled = false; }
+};
+
+/* Weekly check-in */
+$("ckFile").onchange = async () => {
+  const f = $("ckFile").files[0], p = ckPlant; if (!f || !p) return;
+  const st = $("plantsStatus");
+  if (isOffline()) { setMsg(st, "Check-ins need the internet. Try again when you're online.", true); return; }
+  try {
+    setMsg(st, `Checking on ${p.nickname || p.common}…`);
+    const ph = await shrink(f), c = lastCheck(p);
+    const r = await api("/api/plantcheck", { image: ph.base64, mediaType: ph.mediaType, previous: p.compare,
+      plant: { common: p.common, sci: p.sci, setting: p.setting, place: p.place, water_every: waterEvery(p),
+        days_since_water: p.lastWatered ? daysBetween(p.lastWatered, new Date()) : undefined, last_check: c?.headline || "" } });
+    const [cmp, small] = await Promise.all([smallJpeg(ph.blob), smallThumb(ph.blob)]);
+    const entry = { date: new Date().toISOString(), thumb: small, ...r };
+    if (r.water_every_days && r.water_every_days !== waterEvery(p)) { entry.schedule = `Watering changed to every ${r.water_every_days} days.`; p.waterOverride = r.water_every_days; }
+    p.checks.push(entry); p.checks = p.checks.slice(-12); p.compare = cmp; p.thumb = await thumb(ph.blob);
+    savePlants(); setMsg(st, "");
+    openPlant(p, entry);
+  } catch (err) { setMsg(st, err.message, true); }
+};
+
+/* Plant details */
+function checkHTML(c, big) {
+  return `<div class="${big ? `checkres ${cls(c.status)}` : ""}" style="display:grid;gap:6px">
+    <div><span class="hp ${cls(c.status)}">${esc(c.status || "")}</span> ${c.first ? '<span class="small">First look</span>' : ""} <b>${esc(c.headline || "")}</b></div>
+    ${c.same_plant === false ? `<p class="small warn" style="margin:0">⚠ This photo might show a different plant.</p>` : ""}
+    ${c.sunlight ? `<div class="small">☀️ Sunlight: <span class="hp ${cls(c.sunlight)}">${esc(c.sunlight)}</span> ${esc(c.sunlight_why || "")}</div>` : ""}
+    ${c.water ? `<div class="small">💧 Water: <span class="hp ${cls(c.water)}">${esc(c.water)}</span> ${esc(c.water_why || "")}</div>` : ""}
+    ${c.change ? `<div class="small">📈 Since last week: ${esc(c.change)}</div>` : ""}
+    ${big && c.signs?.length ? `<div class="small">What we see: ${c.signs.map(esc).join("; ")}</div>` : ""}
+    ${c.todo?.length ? `<ul style="margin:0;padding-left:1.2em">${c.todo.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    ${c.schedule ? `<div class="small" style="color:var(--gold)">${esc(c.schedule)}</div>` : ""}</div>`;
+}
+function openPlant(p, justChecked) {
+  const care = p.care || {}, w = waterInfo(p);
+  const kids = care.kid_safe === false ? `<span class="warn">⚠ Not safe for kids</span>` : care.kid_safe ? `<span class="ok">✓ Kid-safe</span>` : "";
+  const pets = care.pet_safe === false ? `<span class="warn">⚠ Not safe for pets</span>` : care.pet_safe ? `<span class="ok">✓ Pet-safe</span>` : "";
+  dlgBody.innerHTML = `${closeBtn}
+    <div class="ptop" style="grid-template-columns:110px minmax(0,1fr)"><span class="ph" style="width:110px;height:110px;border-radius:14px;background:#0a1510 url('${esc(p.thumb)}') center/cover no-repeat"></span>
+      <div><h2 class="common">${esc(p.nickname || p.common)}</h2><p class="sci">${esc(p.common !== (p.nickname || p.common) ? p.common + " · " : "")}${esc(p.sci)}</p>
+        <p class="small" style="margin:4px 0 0">📍 ${esc(p.setting)}${p.place ? ` · ${esc(p.place)}` : ""} · added ${esc(fmtDay(p.addedAt))}</p></div></div>
+    ${justChecked ? `<div class="sec"><h4>This week's check-in</h4>${checkHTML(justChecked, true)}</div>` : ""}
+    <div class="water ${w.cls}"><b>${esc(w.text)}</b><button class="btn sm" type="button" id="dlgWater">Watered ✓</button></div>
+    <div class="sec"><h4>Care plan</h4><dl class="care">
+      <dt>Water</dt><dd>Every ${w.every} day${w.every === 1 ? "" : "s"} ${p.waterOverride ? "(adjusted by check-ins)" : warmSeason() ? "(warm season)" : "(cool season)"}. ${esc(care.water_how || "")}${care.water_check ? ` <span class="small">Check: ${esc(care.water_check)}</span>` : ""}</dd>
+      <dt>Sun</dt><dd>${esc(care.sun || "")}${care.sun_hours ? ` · ${esc(care.sun_hours)}` : ""}</dd>
+      ${care.soil ? `<dt>Soil</dt><dd>${esc(care.soil)}</dd>` : ""}
+      ${care.feed ? `<dt>Feed</dt><dd>${esc(care.feed)}</dd>` : ""}
+      ${care.temperature ? `<dt>Temp</dt><dd>${esc(care.temperature)}</dd>` : ""}
+      ${kids || pets ? `<dt>Safety</dt><dd>${[kids, pets].filter(Boolean).join(" · ")}${care.safety_note ? ` <span class="small">${esc(care.safety_note)}</span>` : ""}</dd>` : ""}
+      ${care.tip ? `<dt>Tip</dt><dd>${esc(care.tip)}</dd>` : ""}</dl></div>
+    <div class="row"><label class="small" for="dlgEvery">Water every</label><input class="field" id="dlgEvery" type="number" min="1" max="90" value="${w.every}" style="width:90px;padding:8px 12px"><span class="small">days</span>
+      <button class="btn sm" type="button" id="dlgEverySave">Save</button></div>
+    <div class="sec"><h4>Check-in history</h4><ul class="hist">${[...p.checks].reverse().map((c) => `<li><span class="ph" style="background-image:url('${esc(c.thumb || "")}')"></span>
+      <div><div class="small">${esc(fmtDay(c.date))}</div>${checkHTML(c, false)}</div></li>`).join("")}</ul></div>
+    <div class="row"><button class="btn primary" type="button" id="dlgCheck">📷 New check-in photo</button>
+      <button class="btn" type="button" id="dlgRename">Rename</button><button class="btn" type="button" id="dlgDel">Remove plant</button></div>
+    <div class="row" id="dlgRenameRow" hidden><input class="field" id="dlgNewName" maxlength="40" value="${esc(p.nickname || "")}" placeholder="Nickname"><button class="btn sm" type="button" id="dlgRenameSave">Save</button></div>`;
+  if (!dlg.open) dlg.showModal();
+  dlgBody.scrollTop = 0;
+  $("dlgWater").onclick = () => { p.lastWatered = new Date().toISOString(); savePlants(); openPlant(p); };
+  $("dlgEverySave").onclick = () => { const n = Math.round(Number($("dlgEvery").value)); if (n >= 1 && n <= 90) { p.waterOverride = n; savePlants(); openPlant(p); } };
+  $("dlgCheck").onclick = () => { dlg.close(); ckPlant = p; $("ckFile").value = ""; $("ckFile").click(); };
+  $("dlgRename").onclick = () => { $("dlgRenameRow").hidden = false; $("dlgNewName").focus(); };
+  $("dlgRenameSave").onclick = () => { p.nickname = $("dlgNewName").value.trim().slice(0, 40); savePlants(); openPlant(p); };
+  $("dlgDel").onclick = (e) => {
+    if (!e.target.dataset.armed) { e.target.dataset.armed = "1"; e.target.textContent = "Tap again to remove"; return; }
+    plants = plants.filter((x) => x.id !== p.id); savePlants(); dlg.close();
+  };
+}
+
+/* Calendar reminders (.ics): weekend check-ins plus each plant's watering */
+$("plantCal").onclick = () => {
+  if (!plants.length) { setMsg($("plantsStatus"), "Add a plant first.", true); return; }
+  const pad = (n) => String(n).padStart(2, "0");
+  const dt = (d, h) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(h)}0000`;
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const sat = startOfDay(); sat.setDate(sat.getDate() + ((6 - sat.getDay() + 7) % 7));
+  const ev = (uid, start, rule, title, desc) => ["BEGIN:VEVENT", `UID:${uid}@native-nature`, `DTSTAMP:${stamp}`, `DTSTART:${start}`, "DURATION:PT15M", rule,
+    `SUMMARY:${title}`, `DESCRIPTION:${desc}`, "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${title}`, "TRIGGER:PT0M", "END:VALARM", "END:VEVENT"].join("\r\n");
+  const clean = (t) => String(t).replace(/[,;\\]/g, " ").replace(/\n/g, " ");
+  const events = [ev("weekly-checkin", dt(sat, 10), "RRULE:FREQ=WEEKLY;BYDAY=SA", "🪴 Plant check-in photos", "Open Native Nature > My Plants and take a check-in photo of each plant.")];
+  plants.forEach((p) => {
+    const w = waterInfo(p), start = w.left > 0 ? w.due : new Date();
+    events.push(ev(`water-${p.id}`, dt(start, 9), `RRULE:FREQ=DAILY;INTERVAL=${w.every}`, `💧 Water ${clean(p.nickname || p.common)}`, clean(`${p.care?.water_how || ""} Then tap Watered in Native Nature.`)));
+  });
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Native Nature//My Plants//EN", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  a.download = "my-plants-reminders.ics"; document.body.append(a); a.click(); a.remove();
+  setMsg($("plantsStatus"), "Open the downloaded file to add the reminders to your calendar. If you change a watering schedule, download it again.");
+};
+
+/* =========================================================
    Camera Record
    ========================================================= */
 let records = store.get("nn-records", []);
@@ -1040,7 +1336,9 @@ function render(r) {
     ${r.habitat ? `<div class="sec"><h4>Habitat and range</h4><p>${esc(r.habitat)}</p></div>` : ""}
     ${r.fun_fact ? `<div class="sec"><h4>Fun fact</h4><p>${esc(r.fun_fact)}</p></div>` : ""}
     ${Array.isArray(r.similar) && r.similar.length ? `<p class="note">Could also be: ${r.similar.map(esc).join(", ")}</p>` : ""}
-    ${inat?.id ? `<div class="row"><button class="btn sm" type="button" data-taxon="${inat.id}">More about this species</button></div>` : ""}`;
+    <div class="row">${inat?.id ? `<button class="btn sm" type="button" data-taxon="${inat.id}">More about this species</button>` : ""}
+      ${r.group === "plant" && r === lastIdentified && photo ? `<button class="btn sm" type="button" id="toMyPlants">🪴 Add to My Plants</button>` : ""}</div>`;
+  if ($("toMyPlants")) $("toMyPlants").onclick = () => { showTab("plants"); openAddForm(photo.blob, r.common_name || ""); };
 }
 async function shrink(f) {
   const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
@@ -1071,6 +1369,7 @@ drop.addEventListener("drop", (e) => { e.preventDefault(); choose(e.dataTransfer
 document.addEventListener("paste", (e) => { const f = [...(e.clipboardData?.files || [])][0]; if (f) { showTab("photo"); choose(f); } });
 
 class OfflineError extends Error {}
+let lastIdentified = null; // the result of the photo on screen, for "Add to My Plants"
 async function api(path, body) {
   if (isOffline()) throw new OfflineError("You're offline.");
   let res;
@@ -1167,6 +1466,7 @@ go.onclick = async () => {
     r.date = new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
     const th = await thumb(photo.blob).catch(() => "");
     r.thumb = th;
+    lastIdentified = r;
     render(r); setMsg(statusEl, "Saved to your Camera Record.");
     addRecord(recordFromResult(r, th, ctx));
   } catch (e) {
@@ -1323,7 +1623,8 @@ locListeners.push(() => setTimeout(autoSave, 3000));
 /* =========================================================
    Start
    ========================================================= */
-render(EXAMPLE); drawRecords(); drawStats(); showLoc(); showSavedInfo(); drawQueue();
+render(EXAMPLE); drawRecords(); drawStats(); showLoc(); showSavedInfo(); drawQueue(); drawPlants(); drawWeekend();
+setInterval(() => { drawPlants(); drawWeekend(); }, 30 * 60 * 1000); // keep "water today" and the weekend reminder current
 function onlineState() {
   $("offlineBar").hidden = !isOffline();
   if (!isOffline()) drainQueue();
