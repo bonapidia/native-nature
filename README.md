@@ -13,6 +13,8 @@ Native plants, wildlife, and invasive species, anywhere on Earth.
 | **Yard Planner** | Tell it about your family (kids, pets) and yard (sun, space, what you want to attract), and it suggests native plants to buy, plus invasive ones to avoid. |
 | **Camera Record** | Your sightings log, saved in your browser. Export to CSV. |
 
+The numbers at the top are **totals from everyone** using the site: each person's (or device's) Camera Record summary is stored with Netlify Blobs (built in, no setup) and added together. When sign-in is turned on, only signed-in people add to the totals.
+
 The site asks for your location once (or you can type a city) and remembers it in your browser.
 
 ## Works offline

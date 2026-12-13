@@ -6,5 +6,8 @@
   "description": "Identify plants and animals from a photo with Claude, Pl@ntNet and iNaturalist.",
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^10.0.0"
   }
 }
