@@ -8,7 +8,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#12271e">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Native Nature">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,8 +54,11 @@ button,input,textarea,select{font:inherit;color:inherit}
   font:600 1.12rem var(--f-body);color:var(--gold-ink);background:linear-gradient(180deg,var(--gold),var(--gold2));box-shadow:0 10px 40px rgba(236,189,110,.28)}
 .cta:hover{filter:brightness(1.05)}
 
-/* Location bar + tabs */
-.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:500;background:rgba(11,22,17,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+/* App bar: brand + account, then the tabs. Stays at the top. */
+.appbar{position:sticky;top:0;z-index:500;background:rgba(11,22,17,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.apptop{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1180px;margin:0 auto;padding-block:8px 2px}
+.brand{display:inline-flex;align-items:center;gap:8px;font:600 1.35rem var(--f-display);color:#f6ecd3;white-space:nowrap}
+.brand img{border-radius:8px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:501}
 .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:10px;max-width:1180px;margin:0 auto}
 .tabs::-webkit-scrollbar{display:none}
@@ -186,7 +190,7 @@ fieldset input{accent-color:var(--green);margin:0}
 
 /* Account */
 .hero{position:relative}
-.acct{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:10px;text-align:left;z-index:2}
+.acct{display:flex;align-items:center;gap:10px;text-align:left;min-width:0}
 .acct img{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}
 .acct .who{display:grid;line-height:1.2}
 .acct .who b{font-weight:500;font-size:.92rem;color:#f6ecd3}
@@ -195,7 +199,36 @@ fieldset input{accent-color:var(--green);margin:0}
 .gbtn svg{width:18px;height:18px}
 .gbtn.pulse{animation:pulse 1.2s ease 2}
 @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(236,189,110,.45)}}
-@media (max-width:600px){.acct{position:static;justify-content:center;margin:-20px auto 18px}}
+@media (max-width:600px){.acct .who{display:none}.brand{font-size:1.2rem}}
+
+/* Welcome page */
+.ltop{position:fixed;top:0;left:0;right:0;z-index:600;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:10px;background:rgba(11,22,17,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.06)}
+#landing .hero{padding-top:calc(max(10px,env(safe-area-inset-top,0px)) + 92px)}
+.btn.ghost{background:transparent;border-color:rgba(255,255,255,.3)}
+.btn.gold{background:linear-gradient(180deg,var(--gold),var(--gold2));border-color:transparent;color:var(--gold-ink);font-weight:600}
+.btn.big{padding:14px 26px;font-size:1.05rem}
+.scrollhint{margin:22px 0 0;color:var(--muted);font-size:.9rem}
+.feats{display:grid;gap:56px;padding-block:40px 10px}
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+.feat.flip .ftext{order:2}
+.ftext h2{font:600 clamp(1.9rem,4.6vw,2.8rem)/1.08 var(--f-display);margin:8px 0 10px;color:#f6ecd3;text-wrap:balance}
+.ftext p{color:#cfd9d0;margin:0;max-width:46ch;font-size:1.05rem}
+.mock{position:relative;display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.pill.ex{position:absolute;top:14px;right:14px;border-style:dashed}
+.ph.emoji{display:grid;place-items:center;font-size:2rem;width:64px;height:64px;border-radius:12px;background:#1e3a2b}
+.weekmock{background:linear-gradient(180deg,#3d3216,#2e2611);color:#f6e2b0;border-radius:12px;padding:10px 12px;font-size:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chips b{width:100%;font-weight:500;font-size:.9rem;display:flex;align-items:center;gap:8px}
+.chips span:not(.dot){background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.88rem}
+.dontbuy{border:1px solid var(--invasive);background:var(--invasive-bg);color:#ffd2ca;border-radius:12px;padding:10px 12px;font-size:.9rem}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.trio .card{padding:18px}.trio p{margin:6px 0 0}
+.final{text-align:center;padding-block:64px 40px;background:radial-gradient(80% 100% at 50% 100%,rgba(236,189,110,.14),transparent 70%)}
+.final h2{font:600 clamp(2.2rem,6vw,3.4rem)/1 var(--f-display);margin:0 0 8px;color:#f6ecd3}
+.final p{color:var(--muted);margin:0 0 22px}
+.final .row{gap:12px}
+@media (max-width:760px){.feat{grid-template-columns:minmax(0,1fr);gap:18px}.feat.flip .ftext{order:0}.trio{grid-template-columns:minmax(0,1fr)}.feats{gap:44px}}
 
 /* My Plants */
 .tabdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:middle}
@@ -255,26 +288,128 @@ dialog::backdrop{background:rgba(3,8,6,.75)}
 .wiki{color:#d6ddd2;max-width:65ch}
 footer{color:var(--faint);font-size:.84rem;padding-block:24px 40px;border-top:1px solid var(--line)}
 footer .wrap{display:grid;gap:4px}
+/* iPhone */
+.loctoggle{display:none}
+@media (max-width:600px){
+  .loctoggle{display:inline-flex;align-items:center}
+  .locbar:not(.open) #locBtn,.locbar:not(.open) .city,.locbar:not(.open) #cityResults,.locbar:not(.open) .saveoff,.locbar:not(.open) #locHint{display:none}
+  .locbar .where{flex:1 1 0}
+}
+*{-webkit-tap-highlight-color:transparent}
+button,a,label,input,select,textarea,.tile{touch-action:manipulation}
+html{overscroll-behavior-y:none}
+.field,input,textarea,select{font-size:16px} /* 16px stops iPhone zooming in when you tap a box */
+.btn,.tab,.gbtn{min-height:44px}
+.btn.sm{min-height:40px}
+.tabs{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scroll-padding-inline:16px}
+.tab{scroll-snap-align:start}
+footer{padding-bottom:max(40px,calc(env(safe-area-inset-bottom,0px) + 24px))}
+@media (hover:none){.tile:hover,.btn:hover,.drop:hover{border-color:var(--line)}}
+@media (max-width:600px){
+  dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
+  .dlg{max-height:100dvh;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+  .dlg .x{position:sticky;top:0;z-index:2}
+  .card{padding:16px;border-radius:16px}
+  main{padding-block:18px 40px}
+  .locbar{padding-block:10px}
+  .hero h1{font-size:clamp(2.6rem,13vw,3.4rem)}
+  .stat{min-width:0;flex-basis:calc(50% - 6px)}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 
-<header class="hero gut">
-  <div class="acct" id="acct" hidden></div>
-  <h1>Native Nature</h1>
-  <p class="tag">Native plants, wildlife, and invasive species, anywhere on Earth</p>
-  <div class="stats" aria-label="Totals from everyone using Native Nature">
-    <div class="stat"><b id="sSight">0</b><span>Sightings</span></div>
-    <div class="stat"><b id="sSpecies">0</b><span>Species</span></div>
-    <div class="stat"><b id="sNative">0</b><span>Native</span></div>
-    <div class="stat"><b id="sInvasive">0</b><span>Not native</span></div>
+<!-- ============ WELCOME PAGE (signed out) ============ -->
+<div id="landing" hidden>
+  <div class="ltop gut">
+    <span class="brand"><img src="/icon.svg" alt="" width="28" height="28"> Native Nature</span>
+    <div class="row"><button class="btn sm ghost" type="button" data-signin>Log in</button><button class="btn sm gold" type="button" data-signin>Sign up</button></div>
   </div>
-  <p class="statnote" id="statNote">Totals from everyone using Native Nature</p>
-  <button class="cta" id="heroCta" type="button"><span aria-hidden="true">📷</span> Identify a species from a photo</button>
-</header>
+  <header class="hero gut">
+    <h1>Native Nature</h1>
+    <p class="tag">Native plants, wildlife, and invasive species, anywhere on Earth</p>
+    <div class="stats" aria-label="Totals from everyone using Native Nature">
+      <div class="stat"><b id="sSight">0</b><span>Sightings</span></div>
+      <div class="stat"><b id="sSpecies">0</b><span>Species</span></div>
+      <div class="stat"><b id="sNative">0</b><span>Native</span></div>
+      <div class="stat"><b id="sInvasive">0</b><span>Not native</span></div>
+    </div>
+    <p class="statnote" id="statNote">Totals from everyone using Native Nature</p>
+    <div class="row" style="justify-content:center;margin-top:26px"><button class="cta" type="button" data-signin>Get started, it's free</button></div>
+    <p class="scrollhint">Scroll to see what it can do ↓</p>
+  </header>
 
-<div class="bar">
+  <main class="gut"><div class="wrap feats">
+    <section class="feat">
+      <div class="ftext"><span class="eyebrow">✨ Photo ID</span><h2>Snap any plant or animal. Find out what it is.</h2>
+        <p>Plants are checked by Pl@ntNet's botanists' AI and animals by Claude. You'll see if it's <b>native or invasive where you live</b>, if it's safe for kids and pets, and what it attracts.</p></div>
+      <div class="mock"><span class="pill ex">Example</span>
+        <div class="row"><span class="pill">Flower</span><span class="pill">ID by Pl@ntNet</span></div>
+        <h3 class="common" style="font-size:2rem">Texas Bluebonnet</h3><p class="sci" style="margin-top:-8px">Lupinus texensis</p>
+        <div class="nat native"><b>Native</b><span>Native to Texas</span></div>
+        <ul class="ychk"><li class="warn">⚠ <span>Not safe for young kids: seeds are toxic if eaten</span></li><li>🦋 <span>Attracts bees, butterflies</span></li><li>☀️ <span>Sun: full sun · Water: low water</span></li></ul>
+      </div>
+    </section>
+    <section class="feat flip">
+      <div class="ftext"><span class="eyebrow">🪴 My Plants</span><h2>Keep your plants alive.</h2>
+        <p>Photograph a plant you're growing and get its watering schedule. Every weekend it asks for a new photo and tells you if it's getting <b>enough sun and water</b>.</p></div>
+      <div class="mock"><span class="pill ex">Example</span>
+        <div class="weekmock">🪴 It's the weekend! Time for a check-in photo of Kitchen basil.</div>
+        <div class="ptop" style="grid-template-columns:64px 1fr"><span class="ph emoji">🌿</span><div><h3 style="font:600 1.4rem var(--f-display);margin:0">Kitchen basil</h3><i class="small">Sweet Basil · Ocimum basilicum</i></div></div>
+        <div class="water now"><b>💧 Water today</b><span class="btn sm" aria-hidden="true">Watered ✓</span></div>
+        <div class="small">☀️ Sunlight: <span class="hp too-little">too little</span> Stems stretched and leaning</div>
+        <div class="small">💧 Water: <span class="hp good">good</span> Leaves firm</div>
+      </div>
+    </section>
+    <section class="feat">
+      <div class="ftext"><span class="eyebrow">🗺 World Map</span><h2>See what belongs anywhere on Earth.</h2>
+        <p>Tap any spot to see its native plants, native wildlife, and the invasive species to watch out for, from millions of iNaturalist sightings.</p></div>
+      <div class="mock"><span class="pill ex">Example</span><h3 style="font:600 1.5rem var(--f-display);margin:0">Travis County, Texas</h3>
+        <div class="chips"><b><span class="dot" style="background:var(--native)"></span>Native plants</b><span>Plateau Live Oak</span><span>Turk's Cap</span><span>Mexican Buckeye</span></div>
+        <div class="chips"><b><span class="dot" style="background:var(--native)"></span>Native wildlife</b><span>Northern Cardinal</span><span>Green Anole</span><span>Monarch</span></div>
+        <div class="chips"><b><span class="dot" style="background:var(--invasive)"></span>Invasive</b><span>Chinese Privet</span><span>Nandina</span><span>Ligustrum</span></div>
+      </div>
+    </section>
+    <section class="feat flip">
+      <div class="ftext"><span class="eyebrow">🌱 Yard Planner</span><h2>Know exactly what to buy.</h2>
+        <p>Tell it about your family and yard. You'll get native plants that fit your sun, water and space, all <b>safe for your kids and pets</b>, plus invasive plants to skip at the store.</p></div>
+      <div class="mock"><span class="pill ex">Example</span>
+        <div class="row"><span class="pill">Shrub</span><span class="pill native">Native</span></div>
+        <h3 style="font:600 1.5rem var(--f-display);margin:0">Autumn Sage</h3><i class="small">Salvia greggii</i>
+        <p class="small" style="margin:0">Attracts: hummingbirds, butterflies · Full sun · 3 ft</p>
+        <p class="small" style="margin:0"><span class="ok">✓ Kid-safe</span> · <span class="ok">✓ Pet-safe</span></p>
+        <div class="dontbuy"><b>Don't buy:</b> Nandina, which spreads into the wild here.</div>
+      </div>
+    </section>
+    <section class="feat">
+      <div class="ftext"><span class="eyebrow">🔑 Guided ID Key · 🌸 In Bloom Now</span><h2>No photo? Answer a few questions.</h2>
+        <p>Yes-or-no questions narrow down what you saw. Then you see the matching species near you, plus what's flowering around you right now.</p></div>
+      <div class="mock"><span class="pill ex">Example</span><p class="q" style="margin:0">Does it have feathers?</p>
+        <div class="row"><span class="btn primary" aria-hidden="true">Yes</span><span class="btn" aria-hidden="true">No</span></div>
+        <div class="chips"><b>🌸 In bloom near you</b><span>Firewheel</span><span>Winecup</span><span>Texas Lantana</span></div>
+      </div>
+    </section>
+    <section class="trio">
+      <div class="card"><b>📷 Camera Record</b><p class="small">Every sighting is logged with date and place. Export it for school projects.</p></div>
+      <div class="card"><b>📶 Works without WiFi</b><p class="small">Saves your area, so the map, flowers and ID key still work on a hike.</p></div>
+      <div class="card"><b>🔄 On all your devices</b><p class="small">Sign in once and your plants and sightings follow you to any phone or computer.</p></div>
+    </section>
+  </div></main>
+
+  <section class="final gut">
+    <h2>Start exploring</h2>
+    <p>Free. Sign in with your Google account.</p>
+    <div class="row" style="justify-content:center"><button class="cta" type="button" data-signin>Sign up</button><button class="btn ghost big" type="button" data-signin>Log in</button></div>
+    <p class="small" id="landMsg" role="status"></p>
+  </section>
+</div>
+
+<!-- ============ APP (signed in) ============ -->
+<div id="app" hidden>
+<header class="appbar">
+  <div class="apptop gut"><span class="brand"><img src="/icon.svg" alt="" width="28" height="28"> Native Nature</span><div class="acct" id="acct" hidden></div></div>
+
   <nav class="tabs gut" role="tablist" aria-label="Tools">
     <button class="tab" role="tab" data-tab="map">World Map</button>
     <button class="tab" role="tab" data-tab="photo">✨ Photo ID</button>
@@ -285,13 +420,14 @@ footer .wrap{display:grid;gap:4px}
     <button class="tab" role="tab" data-tab="yard">🌱 Yard Planner</button>
     <button class="tab" role="tab" data-tab="record">Camera Record</button>
   </nav>
-</div>
+</header>
 
 <button class="weekend gut" id="weekendBar" type="button" hidden></button>
 <div class="offline gut" id="offlineBar" hidden role="status">You're offline. Showing what's saved on this device.</div>
 <div class="gut" style="border-bottom:1px solid var(--line)">
   <div class="locbar">
     <div class="where"><span class="eyebrow">📍 Your location</span><b id="locName">Not set</b><span class="small" id="locHint"></span></div>
+    <button class="btn sm loctoggle" type="button" id="locToggle" aria-expanded="false">Change</button>
     <button class="btn" type="button" id="locBtn">Use my location</button>
     <form class="city" id="cityForm"><label class="sr" for="city">City</label><input class="field" id="city" placeholder="or type a city" autocomplete="off"><button class="btn" type="submit">Set</button></form>
     <div class="row" id="cityResults" style="flex-basis:100%"></div>
@@ -468,12 +604,14 @@ footer .wrap{display:grid;gap:4px}
         <div class="row"><button class="btn primary" type="submit">Save sighting</button><button class="btn" type="button" id="recCancel">Cancel</button><span class="small" id="recMsg"></span></div>
       </form>
       <div class="recs" id="recs" style="margin-top:18px"></div>
+      <p class="small" id="recTotals"></p>
       <p class="small" id="queueMsg" hidden></p>
       <p class="empty" id="recEmpty">No sightings yet. Identify a photo or tap <b>Add a sighting</b> to start your record.</p>
     </div>
   </section>
 
 </div></main>
+</div>
 
 <dialog id="dlg" aria-label="Species details"><div class="dlg" id="dlgBody"></div></dialog>
 
@@ -537,13 +675,15 @@ function showTab(t) {
   document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === t));
   document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("on", p.id === "p-" + t));
   try { history.replaceState(null, "", "#" + t); } catch {}
-  if (t === "map") { try { initMap(); } catch (e) { console.warn("Map failed to start", e); } }
+  if (t === "map") { try { initMap(); setTimeout(() => map?.invalidateSize?.(), 50); } catch (e) { console.warn("Map failed to start", e); } }
+  centerTab(t);
   if (t === "bloom") loadBloom();
   if (t === "key" && !opened.has("key")) keyStart();
   opened.add(t);
 }
 document.querySelectorAll(".tab").forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
-$("heroCta").onclick = () => { showTab("photo"); document.querySelector(".bar").scrollIntoView({ behavior: "smooth" }); };
+// Keep the open tab in view in the scrolling tab row (handy on iPhone).
+const centerTab = (t) => document.querySelector(`.tab[data-tab="${t}"]`)?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
 
 /* =========================================================
    Location (asked once, remembered in this browser)
@@ -551,7 +691,10 @@ $("heroCta").onclick = () => { showTab("photo"); document.querySelector(".bar").
 let loc = store.get("nn-loc", null); // { lat, lng, label, places:[{id,name,short,level}] }
 const locListeners = [];
 
+$("locToggle").onclick = () => { const lb = $("locToggle").closest(".locbar"), open = !lb.classList.contains("open"); lb.classList.toggle("open", open); $("locToggle").setAttribute("aria-expanded", open); $("locToggle").textContent = open ? "Done" : "Change"; };
 function showLoc(msg) {
+  const lb = $("locToggle").closest(".locbar");
+  if (!loc || msg) { lb.classList.add("open"); $("locToggle").textContent = "Done"; } // needs attention: keep it open
   $("locName").textContent = loc ? loc.label : "Not set";
   $("locHint").textContent = msg ?? (loc ? "Results show whether each species is native or invasive here." : "Share your location to see what's native or invasive where you are.");
   $("locBtn").textContent = loc ? "Update my location" : "Use my location";
@@ -572,6 +715,7 @@ async function setLocation(lat, lng, label) {
   loc = { lat, lng, label: label || best?.name || `${lat}, ${lng}`, places: places.slice(0, 4) };
   store.set("nn-loc", loc); syncSettings();
   showLoc(places.length ? undefined : "Couldn't match this spot to a region, so native status may be missing.");
+  if (places.length) { $("locToggle").closest(".locbar").classList.remove("open"); $("locToggle").textContent = "Change"; }
   locListeners.forEach((f) => f());
 }
 function askLocation() {
@@ -1026,7 +1170,7 @@ function drawWeekend() {
   bar.textContent = thisWeekendStart() ? `🪴 It's the weekend! Time for a check-in photo of ${names}. Tap here.` : `🪴 A check-in photo is overdue for ${names}. Tap here.`;
   bar.hidden = false;
 }
-$("weekendBar").onclick = () => { showTab("plants"); document.querySelector(".bar").scrollIntoView({ behavior: "smooth" }); };
+$("weekendBar").onclick = () => { showTab("plants"); scrollTo({ top: 0, behavior: "smooth" }); };
 
 function lastCheck(p) { return p.checks?.[p.checks.length - 1]; }
 function drawPlants() {
@@ -1224,6 +1368,7 @@ function showTotals(t, note) {
   $("sSight").textContent = fmt(t.sightings); $("sSpecies").textContent = fmt(t.species);
   $("sNative").textContent = fmt(t.native); $("sInvasive").textContent = fmt(t.notNative);
   $("statNote").textContent = note || `Totals from everyone using Native Nature${t.people ? ` · ${fmt(t.people)} explorer${t.people === 1 ? "" : "s"}` : ""}`;
+  $("recTotals").textContent = `🌎 Everyone together: ${fmt(t.sightings)} sightings · ${fmt(t.species)} species${t.people ? ` · ${fmt(t.people)} explorers` : ""}`;
 }
 showTotals(store.get("nn-totals", null) || { sightings: 0, species: 0, native: 0, notNative: 0, people: 0 });
 async function loadTotals() {
@@ -1727,11 +1872,31 @@ async function signOut() {
   try { await fb.db.clearPersistence(); } catch {}
   location.reload();
 }
-function alertTop(msg) { setMsg($("plantsStatus"), msg, true); setMsg(statusEl, msg, true); }
+function alertTop(msg) { setMsg($("plantsStatus"), msg, true); setMsg(statusEl, msg, true); $("landMsg").textContent = msg; }
 function promptSignIn() {
+  if (fb && !fb.auth.currentUser) { showView("landing"); return; }
   const b = $("signIn"); if (!b) return;
   b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse");
   scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll("[data-signin]").forEach((b) => (b.onclick = signIn));
+
+/* Two pages: the welcome page when signed out, the app when signed in. */
+let view = null, appStarted = false;
+function showView(v) {
+  if (view === v) return;
+  view = v;
+  $("landing").hidden = v !== "landing"; $("app").hidden = v !== "app";
+  scrollTo(0, 0);
+  if (v === "app" && !appStarted) {
+    appStarted = true;
+    showTab((location.hash || "#map").slice(1));
+    (async () => { // ask for location the first time someone opens the app
+      if (loc) return;
+      try { const p = await navigator.permissions?.query({ name: "geolocation" }); if (p?.state === "denied") { showLoc("Location is blocked in this browser. Type your city instead."); return; } } catch {}
+      askLocation();
+    })();
+  }
 }
 
 // Each plant and sighting is its own document: users/{uid}/plants/{id} and users/{uid}/records/{id}.
@@ -1811,11 +1976,15 @@ if (fb) {
   fb.auth.onAuthStateChanged((u) => {
     sync.unsubs.forEach((x) => x()); sync.unsubs = [];
     sync.uid = u ? u.uid : null; sync.last = { plants: new Map(), records: new Map() }; sync.ready = {};
+    try { u ? localStorage.setItem("nn-signed-in", "1") : localStorage.removeItem("nn-signed-in"); } catch {}
+    showView(u ? "app" : "landing");
     drawAccount();
     if (u) { setSync(isOffline() ? "Will sync when online" : "Syncing…"); listen("plants"); listen("records"); listenSettings(); setTimeout(drawStats, 3000); }
   });
 }
 drawAccount();
+// Show the right page right away (before Firebase answers) so signed-in people don't see the welcome page flash.
+showView(!fb ? "app" : (localStorage.getItem("nn-signed-in") ? "app" : "landing"));
 
 /* =========================================================
    Start
@@ -1831,12 +2000,7 @@ navigator.serviceWorker?.ready.then(() => setTimeout(autoSave, 20000)); // first
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch((e) => console.warn("Offline helper didn't start:", e)));
 }
-showTab((location.hash || "#map").slice(1));
-(async () => {
-  if (loc) return;
-  try { const p = await navigator.permissions?.query({ name: "geolocation" }); if (p?.state === "denied") { showLoc("Location is blocked in this browser. Type your city instead."); return; } } catch {}
-  askLocation();
-})();
+// The first tab and the location request now start when the app view opens (showView).
 </script>
 </body>
 </html>
