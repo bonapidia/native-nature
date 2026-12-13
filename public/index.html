@@ -10,6 +10,7 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Native Nature">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1574,6 +1575,7 @@ async function api(path, body) {
   try { res = await fetch(path, { method: "POST", headers, body: JSON.stringify(body) }); }
   catch { throw new OfflineError("Couldn't reach the server. Check your internet connection."); }
   const data = await res.json().catch(() => ({}));
+  if ((res.status === 502 || res.status === 504) && !data.error) throw new Error("The server took too long and stopped. Try again; a closer, simpler photo is usually faster.");
   if (res.status === 401) { promptSignIn(); throw new Error(data.error || "Sign in with Google (top of the page) to use this."); }
   if (!res.ok) throw new Error(data.error || (res.status === 504 ? "The server took too long. Try again." : "Something went wrong. Try again."));
   return data;
@@ -1827,6 +1829,7 @@ const fb = (() => {
   if (!window.firebase || !c || !c.apiKey || /PASTE_/.test(c.apiKey + c.projectId)) return null; // not set up yet
   try {
     firebase.initializeApp(c);
+    firebase.firestore.setLogLevel?.("error"); // hide Firebase's "will be deprecated" notice
     const db = firebase.firestore();
     db.enablePersistence({ synchronizeTabs: true }).catch(() => {}); // keeps syncing changes made offline
     return { auth: firebase.auth(), db };

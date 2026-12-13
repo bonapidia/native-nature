@@ -1,5 +1,5 @@
 // My Plants, step 1: identify a plant from a photo and write its care plan.
-import { handler, readImage, askClaude, cleanWhere, HttpError } from "../../lib/shared.mjs";
+import { handler, readImage, askClaude, cleanWhere, HttpError, fastModel } from "../../lib/shared.mjs";
 
 const str = (d) => ({ type: "string", description: d });
 const int = (d, min, max) => ({ type: "integer", minimum: min, maximum: max, description: d });
@@ -63,7 +63,7 @@ Call the plant_care tool. Keep every text field short.`;
   const out = await askClaude([
     { type: "image", source: { type: "base64", media_type: img.mediaType, data: img.data } },
     { type: "text", text: prompt },
-  ], 1500, undefined, TOOL);
+  ], 1200, fastModel(), TOOL); // the faster model finishes inside Netlify's 10-second limit
   if (!out.is_plant) throw new HttpError(422, "That doesn't look like a plant. Try a clear photo of the whole plant.");
   return out;
 });
