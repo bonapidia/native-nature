@@ -2,7 +2,7 @@
 const VERSION = "nn-v1";
 const SHELL = `${VERSION}-shell`, DATA = `${VERSION}-data`, IMG = `${VERSION}-img`, TILES = `${VERSION}-tiles`;
 const SHELL_FILES = [
-  "/", "/index.html", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png",
+  "/", "/index.html", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/firebase-config.js",
   "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css",
 ];
@@ -65,7 +65,7 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(cacheFirst(req, IMG)); // species photos
   } else if (url.hostname === "server.arcgisonline.com") {
     e.respondWith(cacheFirst(req, TILES)); // map tiles
-  } else if (/fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com/.test(url.hostname)) {
+  } else if (/fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com/.test(url.hostname) || (url.hostname === "www.gstatic.com" && url.pathname.startsWith("/firebasejs/"))) {
     e.respondWith(cacheFirst(req, SHELL));
   }
 });

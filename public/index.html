@@ -182,6 +182,19 @@ fieldset input{accent-color:var(--green);margin:0}
 .ok{color:var(--native)}.warn{color:var(--invasive)}
 @media (max-width:480px){.buy{grid-template-columns:72px minmax(0,1fr)}.buy .ph{width:72px;height:72px}}
 
+/* Account */
+.hero{position:relative}
+.acct{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:10px;text-align:left;z-index:2}
+.acct img{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.25)}
+.acct .who{display:grid;line-height:1.2}
+.acct .who b{font-weight:500;font-size:.92rem;color:#f6ecd3}
+.acct .who span{font-size:.75rem;color:var(--muted)}
+.gbtn{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1f1f1f;border:0;border-radius:999px;padding:9px 16px;font-weight:500;cursor:pointer}
+.gbtn svg{width:18px;height:18px}
+.gbtn.pulse{animation:pulse 1.2s ease 2}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(236,189,110,.45)}}
+@media (max-width:600px){.acct{position:static;justify-content:center;margin:-20px auto 18px}}
+
 /* My Plants */
 .tabdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:middle}
 .weekend{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;text-align:center;background:linear-gradient(180deg,#3d3216,#2e2611);color:#f6e2b0;font-size:.95rem;padding-block:10px;border-bottom:1px solid #5a4a20}
@@ -246,6 +259,7 @@ footer .wrap{display:grid;gap:4px}
 <body>
 
 <header class="hero gut">
+  <div class="acct" id="acct" hidden></div>
   <h1>Native Nature</h1>
   <p class="tag">Native plants, wildlife, and invasive species, anywhere on Earth</p>
   <div class="stats" aria-label="Your Camera Record">
@@ -466,6 +480,10 @@ footer .wrap{display:grid;gap:4px}
 </div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="/firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 /* =========================================================
    Helpers
@@ -549,7 +567,7 @@ async function setLocation(lat, lng, label) {
   try { places = await placesAt(lat, lng); } catch {}
   const best = places.find((p) => p.level <= 20) || places[0];
   loc = { lat, lng, label: label || best?.name || `${lat}, ${lng}`, places: places.slice(0, 4) };
-  store.set("nn-loc", loc);
+  store.set("nn-loc", loc); syncSettings();
   showLoc(places.length ? undefined : "Couldn't match this spot to a region, so native status may be missing.");
   locListeners.forEach((f) => f());
 }
@@ -875,14 +893,14 @@ async function keyResults(node) {
 /* =========================================================
    Yard Planner
    ========================================================= */
-const yardSaved = store.get("nn-yard", null);
-if (yardSaved) {
-  const f = $("yardForm");
-  f.querySelectorAll("input").forEach((i) => {
-    const v = yardSaved[i.name];
+function applyYardPrefs(prefs) {
+  if (!prefs) return;
+  $("yardForm").querySelectorAll("input").forEach((i) => {
+    const v = prefs[i.name];
     i.checked = Array.isArray(v) ? v.includes(i.value) : v === i.value;
   });
 }
+applyYardPrefs(store.get("nn-yard", null));
 let yardCopyText = "";
 { const last = store.get("nn-yard-last", null); if (last?.html) { $("yardOut").innerHTML = last.html; yardCopyText = last.copy || ""; } }
 $("yardOut").addEventListener("click", async (e) => {
@@ -905,7 +923,7 @@ $("yardForm").onsubmit = async (e) => {
   e.preventDefault();
   const f = new FormData(e.target), st = $("yardStatus"), out = $("yardOut");
   const prefs = { family: f.getAll("family"), attract: f.getAll("attract"), types: f.getAll("types"), sun: f.get("sun"), water: f.get("water"), space: f.get("space") };
-  store.set("nn-yard", prefs);
+  store.set("nn-yard", prefs); syncSettings();
   if (!loc) { setMsg(st, "Set your location at the top of the page first.", true); return; }
   if (isOffline()) { setMsg(st, "The Yard Planner needs the internet to ask Claude. Your last plant list is shown here.", true); return; }
   $("yardGo").disabled = true;
@@ -942,7 +960,7 @@ $("yardForm").onsubmit = async (e) => {
           <button class="btn" type="button" id="yardCopy">Copy list</button></div></div>
       <p class="small" style="margin-top:14px">Suggestions by Claude from native plants recorded on iNaturalist. Check plant tags for safety before buying.</p>`;
     yardCopyText = `Native plants for ${loc.label}:\n` + r.picks.map((p) => `- ${p.common_name} (${p.scientific_name})`).join("\n");
-    store.set("nn-yard-last", { html: out.innerHTML, copy: yardCopyText });
+    store.set("nn-yard-last", { html: out.innerHTML, copy: yardCopyText }); syncSettings();
     setMsg(st, "");
     if (innerWidth < 820) out.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (err) { setMsg(st, err.message, true); }
@@ -966,7 +984,7 @@ function savePlants() {
     ok = store.set("nn-plants", plants);
   }
   if (!ok) setMsg($("plantsStatus"), "This browser's storage is full, so the latest change couldn't be saved.", true);
-  drawPlants(); drawWeekend();
+  drawPlants(); drawWeekend(); syncPush("plants");
 }
 function warmSeason(d = new Date()) {
   const m = d.getMonth(), south = (loc?.lat ?? 30) < 0;
@@ -1181,7 +1199,7 @@ $("plantCal").onclick = () => {
 let records = store.get("nn-records", []);
 function saveRecords() {
   while (!store.set("nn-records", records) && records.length > 10) records.pop(); // drop oldest if storage is full
-  drawRecords(); drawStats();
+  drawRecords(); drawStats(); syncPush("records");
 }
 function addRecord(r) {
   records.unshift({ id: Date.now() + "-" + Math.random().toString(36).slice(2, 6), date: new Date().toISOString(), count: 1, place: loc?.label || "", lat: loc?.lat, lng: loc?.lng, ...r });
@@ -1372,10 +1390,14 @@ class OfflineError extends Error {}
 let lastIdentified = null; // the result of the photo on screen, for "Add to My Plants"
 async function api(path, body) {
   if (isOffline()) throw new OfflineError("You're offline.");
+  const headers = { "content-type": "application/json" };
+  const tok = await authToken();
+  if (tok) headers.authorization = "Bearer " + tok;
   let res;
-  try { res = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); }
+  try { res = await fetch(path, { method: "POST", headers, body: JSON.stringify(body) }); }
   catch { throw new OfflineError("Couldn't reach the server. Check your internet connection."); }
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401) { promptSignIn(); throw new Error(data.error || "Sign in with Google (top of the page) to use this."); }
   if (!res.ok) throw new Error(data.error || (res.status === 504 ? "The server took too long. Try again." : "Something went wrong. Try again."));
   return data;
 }
@@ -1619,6 +1641,149 @@ function autoSave() {
 }
 setInterval(autoSave, AUTO_MS);
 locListeners.push(() => setTimeout(autoSave, 3000));
+
+/* =========================================================
+   Account: Google sign-in (Firebase) + sync across devices
+   ========================================================= */
+const fb = (() => {
+  const c = window.FIREBASE_CONFIG;
+  if (!window.firebase || !c || !c.apiKey || /PASTE_/.test(c.apiKey + c.projectId)) return null; // not set up yet
+  try {
+    firebase.initializeApp(c);
+    const db = firebase.firestore();
+    db.enablePersistence({ synchronizeTabs: true }).catch(() => {}); // keeps syncing changes made offline
+    return { auth: firebase.auth(), db };
+  } catch (e) { console.warn("Sign-in couldn't start:", e); return null; }
+})();
+const sync = { uid: null, ready: {}, last: { plants: new Map(), records: new Map() }, unsubs: [] };
+async function authToken() {
+  try { return fb?.auth.currentUser ? await fb.auth.currentUser.getIdToken() : null; } catch { return null; }
+}
+const G_ICON = `<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
+let syncNote = "";
+function setSync(t) { syncNote = t; const el = $("syncNote"); if (el) el.textContent = t; }
+function drawAccount() {
+  const box = $("acct");
+  if (!fb) { box.hidden = true; return; }
+  box.hidden = false;
+  const u = fb.auth.currentUser;
+  if (!u) { box.innerHTML = `<button class="gbtn" type="button" id="signIn">${G_ICON} Sign in with Google</button>`; $("signIn").onclick = signIn; return; }
+  box.innerHTML = `${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : ""}
+    <div class="who"><b>${esc((u.displayName || u.email || "Signed in").split(" ")[0])}</b><span id="syncNote">${esc(syncNote || "Synced ✓")}</span></div>
+    <button class="btn sm" type="button" id="signOut">Sign out</button>`;
+  $("signOut").onclick = (e) => {
+    if (!e.target.dataset.armed) { e.target.dataset.armed = "1"; e.target.textContent = "Tap again to sign out"; setTimeout(() => { if (e.target.isConnected) { delete e.target.dataset.armed; e.target.textContent = "Sign out"; } }, 4000); return; }
+    signOut();
+  };
+}
+async function signIn() {
+  if (!fb) return;
+  if (isOffline()) { alertTop("Connect to the internet to sign in."); return; }
+  const provider = new firebase.auth.GoogleAuthProvider();
+  try { await fb.auth.signInWithPopup(provider); }
+  catch (e) {
+    if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment", "auth/cancelled-popup-request"].includes(e.code)) return fb.auth.signInWithRedirect(provider);
+    if (e.code === "auth/unauthorized-domain") alertTop("Sign-in isn't allowed on this web address yet. Add it under Firebase > Authentication > Settings > Authorized domains.");
+    else if (e.code !== "auth/popup-closed-by-user") alertTop("Couldn't sign in: " + (e.message || e.code));
+  }
+}
+async function signOut() {
+  sync.unsubs.forEach((u) => u()); sync.unsubs = []; sync.uid = null;
+  await fb.auth.signOut().catch(() => {});
+  // Your data stays safe in your account. Remove this device's copy so the next person can't see it.
+  ["nn-plants", "nn-records", "nn-loc", "nn-yard", "nn-yard-last", "nn-settings-updated"].forEach((k) => { try { localStorage.removeItem(k); } catch {} });
+  try { await fb.db.clearPersistence(); } catch {}
+  location.reload();
+}
+function alertTop(msg) { setMsg($("plantsStatus"), msg, true); setMsg(statusEl, msg, true); }
+function promptSignIn() {
+  const b = $("signIn"); if (!b) return;
+  b.classList.remove("pulse"); void b.offsetWidth; b.classList.add("pulse");
+  scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// Each plant and sighting is its own document: users/{uid}/plants/{id} and users/{uid}/records/{id}.
+const COLS = {
+  plants: { get: () => plants, set: (a) => { plants = a.sort((x, y) => String(y.addedAt).localeCompare(String(x.addedAt))); store.set("nn-plants", plants); drawPlants(); drawWeekend(); } },
+  records: { get: () => records, set: (a) => { records = a.sort((x, y) => String(y.date).localeCompare(String(x.date))).slice(0, 300); store.set("nn-records", records); drawRecords(); drawStats(); } }
+};
+// Same content always gives the same text, whatever order the fields come back in.
+function stable(v) {
+  if (Array.isArray(v)) return "[" + v.map(stable).join(",") + "]";
+  if (v && typeof v === "object") return "{" + Object.keys(v).filter((k) => k !== "updated" && v[k] !== undefined).sort().map((k) => JSON.stringify(k) + ":" + stable(v[k])).join(",") + "}";
+  return JSON.stringify(v);
+}
+const plain = (o) => JSON.parse(JSON.stringify(o)); // Firestore can't store "undefined"
+const colRef = (name) => fb.db.collection("users").doc(sync.uid).collection(name);
+async function syncPush(name) {
+  if (!fb || !sync.uid || !sync.ready[name]) return;
+  const items = COLS[name].get(), last = sync.last[name], ids = new Set(), ops = [];
+  for (const it of items) {
+    ids.add(it.id);
+    const sig = stable(it);
+    if (last.get(it.id) !== sig) { it.updated = Date.now(); last.set(it.id, sig); ops.push((b) => b.set(colRef(name).doc(it.id), plain(it))); }
+  }
+  for (const id of [...last.keys()]) if (!ids.has(id)) { last.delete(id); ops.push((b) => b.delete(colRef(name).doc(id))); }
+  if (!ops.length) { if (syncNote === "Syncing…") setSync("Synced ✓"); return; }
+  store.set("nn-" + name, items);
+  setSync(isOffline() ? "Will sync when online" : "Syncing…");
+  try {
+    for (let i = 0; i < ops.length; i += 400) { const b = fb.db.batch(); ops.slice(i, i + 400).forEach((op) => op(b)); await b.commit(); }
+    setSync("Synced ✓");
+  } catch (e) { console.warn("Sync failed", e); setSync(e.code === "permission-denied" ? "Sync blocked: check Firestore rules" : "Sync problem, will retry"); }
+}
+function listen(name) {
+  sync.ready[name] = false;
+  sync.unsubs.push(colRef(name).onSnapshot((snap) => {
+    if (snap.metadata.hasPendingWrites) return;
+    const byId = new Map(COLS[name].get().map((i) => [i.id, i])), last = sync.last[name];
+    let changed = false;
+    snap.docChanges().forEach((ch) => {
+      const id = ch.doc.id, d = ch.doc.data(), local = byId.get(id);
+      if (ch.type === "removed") { if (local && sync.ready[name]) { byId.delete(id); changed = true; } last.delete(id); return; }
+      if (!local || (d.updated || 0) > (local.updated || 0)) { byId.set(id, d); changed = true; last.set(id, stable(d)); }
+      else last.set(id, stable(d)); // our copy is newer: the push below sends it
+    });
+    if (changed) COLS[name].set([...byId.values()]);
+    if (!sync.ready[name]) { sync.ready[name] = true; syncPush(name); } // first time: upload anything only on this device
+  }, (e) => { console.warn("Sync listen failed", e); setSync(e.code === "permission-denied" ? "Sync blocked: check Firestore rules" : "Sync paused"); }));
+}
+// Location and Yard Planner answers live on the user document itself.
+let settingsTimer;
+function syncSettings() {
+  try { localStorage.setItem("nn-settings-updated", String(Date.now())); } catch {}
+  if (!fb || !sync.uid || !sync.ready.settings) return;
+  clearTimeout(settingsTimer);
+  settingsTimer = setTimeout(() => {
+    fb.db.collection("users").doc(sync.uid).set(plain({ loc: store.get("nn-loc", null), yard: store.get("nn-yard", null), yardLast: store.get("nn-yard-last", null),
+      updated: Number(localStorage.getItem("nn-settings-updated")) || Date.now() }), { merge: true }).catch((e) => console.warn("Settings sync failed", e));
+  }, 800);
+}
+function listenSettings() {
+  sync.ready.settings = false;
+  sync.unsubs.push(fb.db.collection("users").doc(sync.uid).onSnapshot((doc) => {
+    if (doc.metadata.hasPendingWrites) return;
+    const d = doc.data() || {}, mine = Number(localStorage.getItem("nn-settings-updated")) || 0;
+    if ((d.updated || 0) > mine) {
+      if (d.loc) { loc = d.loc; store.set("nn-loc", loc); showLoc(); locListeners.forEach((f) => f()); }
+      if (d.yard) { store.set("nn-yard", d.yard); applyYardPrefs(d.yard); }
+      if (d.yardLast?.html) { store.set("nn-yard-last", d.yardLast); $("yardOut").innerHTML = d.yardLast.html; yardCopyText = d.yardLast.copy || ""; }
+      try { localStorage.setItem("nn-settings-updated", String(d.updated)); } catch {}
+    }
+    const first = !sync.ready.settings; sync.ready.settings = true;
+    if (first && mine > (d.updated || 0)) syncSettings(); // this device has newer answers
+  }, (e) => console.warn("Settings listen failed", e)));
+}
+if (fb) {
+  fb.auth.getRedirectResult().catch((e) => { if (e.code === "auth/unauthorized-domain") alertTop("Sign-in isn't allowed on this web address yet. Add it under Firebase > Authentication > Settings > Authorized domains."); });
+  fb.auth.onAuthStateChanged((u) => {
+    sync.unsubs.forEach((x) => x()); sync.unsubs = [];
+    sync.uid = u ? u.uid : null; sync.last = { plants: new Map(), records: new Map() }; sync.ready = {};
+    drawAccount();
+    if (u) { setSync(isOffline() ? "Will sync when online" : "Syncing…"); listen("plants"); listen("records"); listenSettings(); }
+  });
+}
+drawAccount();
 
 /* =========================================================
    Start

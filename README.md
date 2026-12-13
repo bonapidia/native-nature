@@ -68,3 +68,38 @@ lib/shared.mjs               shared helpers
 lib/keys.mjs                 placeholders only (keys go in Netlify)
 netlify.toml
 ```
+
+
+## Google sign-in and syncing (optional, free)
+
+Signing in with Google syncs **My Plants, Camera Record, your location and Yard Planner answers** across devices.
+Once you set `FIREBASE_PROJECT_ID` in Netlify, **only signed-in people can use Photo ID, My Plants, and the Yard Planner**, so strangers can't spend your Claude credits.
+Until you set it up, the site works like before with no sign-in button.
+
+1. Go to **console.firebase.google.com** → **Create a project** (any name, e.g. `native-nature`). You can turn Google Analytics off.
+2. **Build → Authentication → Get started → Google → Enable → Save.**
+3. **Authentication → Settings → Authorized domains → Add domain:** your Netlify address (e.g. `native-nature.netlify.app`).
+4. **Build → Firestore Database → Create database** → pick a location near you → **Start in production mode**.
+5. **Firestore → Rules**, replace everything with the rules below, then **Publish**.
+6. **Project settings (gear) → Your apps → Web (`</>`)** → register an app → copy `apiKey`, `authDomain`, `projectId` and `appId` into **`public/firebase-config.js`**. These values are meant to be public; your data is protected by the rules.
+7. In **Netlify → Environment variables**, add `FIREBASE_PROJECT_ID` = your project ID. Optional: `ALLOWED_EMAILS` = a comma-separated list of Google accounts allowed to use the AI features (everyone else can still sign in and sync, but can't spend credits).
+8. Redeploy.
+
+### Firestore rules
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each person can only read and write their own data.
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      match /{document=**} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+  }
+}
+```
+
+Signing out removes the synced data from that device (it stays in your account). Offline photos waiting to be identified stay on the device they were taken on.
